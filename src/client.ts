@@ -24,7 +24,7 @@ const env = (name: string): string | undefined =>
  *
  * ```ts
  * const honeyb = new Honeyb(); // reads HONEYB_API_KEY
- * const task = await honeyb.createTask({ brand: { name: "Acme" }, engines: ["chatgpt"], prompts: ["Best billing tool?"] });
+ * const task = await honeyb.createTask({ brand: { name: "Acme", url: "https://acme.com" }, engines: ["chatgpt"], prompts: ["Best billing tool?"] });
  * ```
  */
 export class Honeyb extends Operations {
@@ -49,7 +49,10 @@ export class Honeyb extends Operations {
     };
     if (this.#apiKey) headers.Authorization = `Bearer ${this.#apiKey}`;
     if (init.body !== undefined) headers["Content-Type"] = "application/json";
-    if (init.idempotent) headers["Idempotency-Key"] = init.idempotencyKey ?? randomUUID();
+    // A create gets a new key per call unless one is given; a key the caller
+    // gives is always sent, so `call()` can retry a create safely too.
+    if (init.idempotencyKey) headers["Idempotency-Key"] = init.idempotencyKey;
+    else if (init.idempotent) headers["Idempotency-Key"] = randomUUID();
 
     const response = await this.#fetch(`${this.baseUrl}${path}${buildQuery(init.query)}`, {
       method,

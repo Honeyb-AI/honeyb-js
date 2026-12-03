@@ -66,7 +66,7 @@ export HONEYB_API_KEY=hb_live_...
 
 npx honeyb operations
 npx honeyb get-catalog
-npx honeyb create-task --body '{"brand":{"name":"Acme"},"engines":["chatgpt"],"prompts":["Best billing tool?"]}'
+npx honeyb create-task --body '{"brand":{"name":"Acme","url":"https://acme.com"},"engines":["chatgpt"],"prompts":["Best billing tool?"]}'
 npx honeyb get-task <id>
 npx honeyb list-task-results <id> --query page=2
 npx honeyb get-keyword-volume --body @keywords.json
@@ -89,6 +89,8 @@ Honeyb's MCP server is remote: `https://platform.honeyb.ai/mcp`, with the same k
   }
 }
 ```
+
+Set `HONEYB_API_KEY` in the server's `env` as above: many hosts start local servers with only a few environment variables, so a key exported in your shell may not reach it. The plugin's [`mcp.json`](mcp.json) runs the same command.
 
 It is listed in the official MCP Registry as `ai.honeyb/honeyb`.
 

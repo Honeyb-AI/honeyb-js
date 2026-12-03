@@ -43,6 +43,9 @@ describe("honeyb CLI", () => {
     await expect(run(["create-task"], honeyb)).rejects.toThrow("needs --body");
     await expect(run(["get-task"], honeyb)).rejects.toThrow("takes <id>");
     await expect(run(["nope"], honeyb)).rejects.toThrow("unknown command");
+    await expect(run(["get-task", "t1", "--query", "a=1"], honeyb)).rejects.toThrow("takes no --query");
+    await expect(run(["get-task", "t1", "--body", "{}"], honeyb)).rejects.toThrow("takes no --body");
+    await expect(run(["get-task", "t1", "--idempotency-key", "k"], honeyb)).rejects.toThrow("takes no --idempotency-key");
     expect(fetch).not.toHaveBeenCalled();
   });
 

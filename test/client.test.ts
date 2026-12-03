@@ -83,6 +83,19 @@ describe("Honeyb client", () => {
     expect(error.body).toBe("<html>bad gateway</html>");
   });
 
+  it("sends an idempotency key given to call(), so a create retried that way is not charged twice", async () => {
+    const fetch = fakeFetch(201);
+    await new Honeyb({ apiKey: "k", fetch }).call("POST", "/tasks", { body: {}, idempotencyKey: "retry-1" });
+    await new Honeyb({ apiKey: "k", fetch }).call("POST", "/tasks", { body: {} });
+
+    expect((fetch.mock.calls[0][1]?.headers as Record<string, string>)["Idempotency-Key"]).toBe("retry-1");
+    expect((fetch.mock.calls[1][1]?.headers as Record<string, string>)["Idempotency-Key"]).toBeUndefined();
+  });
+
+  it("links the error index, not a missing page, for an error with no code", () => {
+    expect(new HoneybError(502, "<html>").docsUrl).toBe("https://app.honeyb.ai/docs/errors");
+  });
+
   it("calls any path with call()", async () => {
     const fetch = fakeFetch();
     await new Honeyb({ apiKey: "k", fetch, baseUrl: "https://example.test/v1/" }).call("GET", "tasks", { query: { page: 1 } });

@@ -44,7 +44,9 @@ export class HoneybError extends Error {
 
   /** What the code means and what to do: https://app.honeyb.ai/docs/errors/{code}. */
   get docsUrl(): string {
-    return `https://app.honeyb.ai/docs/errors/${this.code}`;
+    return this.code.startsWith("http_")
+      ? "https://app.honeyb.ai/docs/errors"
+      : `https://app.honeyb.ai/docs/errors/${this.code}`;
   }
 }
 

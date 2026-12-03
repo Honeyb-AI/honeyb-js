@@ -10,6 +10,7 @@
 import { createInterface } from "node:readline";
 
 import { VERSION } from "./client.js";
+import { isEntry } from "./entry.js";
 
 export const DEFAULT_MCP_URL = "https://platform.honeyb.ai/mcp";
 
@@ -110,13 +111,20 @@ function main() {
       process.stderr.write("honeyb-mcp: ignored a line that is not JSON\n");
       return;
     }
+    if (Array.isArray(message)) {
+      // Batches were removed from MCP in 2025-06-18: send each message alone.
+      for (const m of message) lines.emit("line", JSON.stringify(m));
+      return;
+    }
     const p = bridge.forward(message).finally(() => pending.delete(p));
     pending.add(p);
   });
   lines.on("close", () => {
-    void Promise.allSettled([...pending]).then(() => process.exit(0));
+    // Exit once stdout has drained, not mid-write.
+    void Promise.allSettled([...pending]).then(() => {
+      process.exitCode = 0;
+    });
   });
 }
 
-const invoked = process.argv[1] ?? "";
-if (/(^|[/\\])(mcp\.js|honeyb-mcp)$/.test(invoked)) main();
+if (isEntry(import.meta.url)) main();

@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 
 import { Honeyb, VERSION } from "./client.js";
+import { isEntry } from "./entry.js";
 import { OPERATIONS } from "./operations.js";
 import { HoneybError, type HttpMethod } from "./request.js";
 
@@ -15,9 +16,9 @@ Usage
 
 Operations are named by their OpenAPI operationId, in camelCase or kebab-case:
   honeyb get-catalog
-  honeyb create-task --body '{"brand":{"name":"Acme"},"engines":["chatgpt"],"prompts":["Best billing tool?"]}'
+  honeyb create-task --body '{"brand":{"name":"Acme","url":"https://acme.com"},"engines":["chatgpt"],"prompts":["Best billing tool?"]}'
   honeyb get-task <id>
-  honeyb list-task-results <id> --query mode=enriched
+  honeyb list-task-results <id> --query page=2
 
 Environment
   HONEYB_API_KEY   your platform key (hb_live_...). Create one at https://app.honeyb.ai/auth/developer
@@ -97,6 +98,9 @@ export async function run(argv: string[], client = new Honeyb()): Promise<unknow
     throw new UsageError(`${kebab(op.id)} takes ${want}`);
   }
   if (op.hasBody && args.body === undefined) throw new UsageError(`${kebab(op.id)} needs --body`);
+  if (!op.hasBody && args.body !== undefined) throw new UsageError(`${kebab(op.id)} takes no --body`);
+  if (!op.hasQuery && query) throw new UsageError(`${kebab(op.id)} takes no --query`);
+  if (!op.idempotent && args.idempotencyKey) throw new UsageError(`${kebab(op.id)} takes no --idempotency-key`);
 
   const method = (client as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>)[op.id].bind(client);
   const callArgs: unknown[] = [...args.positional];
@@ -115,7 +119,11 @@ async function main() {
       process.stderr.write(`honeyb: ${error.message}\n`);
       process.exitCode = 2;
     } else if (error instanceof HoneybError) {
-      process.stderr.write(`${JSON.stringify({ status: error.status, ...(error.body as object), docs: error.docsUrl }, null, 2)}\n`);
+      const body =
+        error.body && typeof error.body === "object" && !Array.isArray(error.body)
+          ? (error.body as Record<string, unknown>)
+          : { error: error.code, message: String(error.body ?? "") };
+      process.stderr.write(`${JSON.stringify({ ...body, status: error.status, docs: error.docsUrl }, null, 2)}\n`);
       process.exitCode = 1;
     } else {
       process.stderr.write(`honeyb: ${error instanceof Error ? error.message : String(error)}\n`);
@@ -124,5 +132,4 @@ async function main() {
   }
 }
 
-const invoked = process.argv[1] ?? "";
-if (/(^|[/\\])(cli\.js|honeyb)$/.test(invoked)) void main();
+if (isEntry(import.meta.url)) void main();
