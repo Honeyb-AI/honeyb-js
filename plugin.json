@@ -9,7 +9,7 @@
     "url": "https://www.honeyb.ai"
   },
   "homepage": "https://www.honeyb.ai/platform/api",
-  "repository": "https://github.com/honeyb/honeyb-js",
+  "repository": "https://github.com/Honeyb-AI/honeyb-js",
   "license": "MIT",
   "keywords": ["ai-search", "ai-visibility", "geo", "seo", "mcp", "honeyb"]
 }

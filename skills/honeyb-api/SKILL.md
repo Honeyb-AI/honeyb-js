@@ -21,7 +21,7 @@ Authentication details: https://www.honeyb.ai/auth.md
 - Documentation: https://app.honeyb.ai/docs
 - MCP server instead of HTTP calls: https://platform.honeyb.ai/mcp with the same bearer key
 - From a shell, the CLI: `npx honeyb operations`, then for example `npx honeyb get-task <id>`
-- From JavaScript or TypeScript: `npm install honeyb`, then `new Honeyb()` (reads `HONEYB_API_KEY`), one typed method per operation. Source: https://github.com/honeyb/honeyb-js
+- From JavaScript or TypeScript: `npm install honeyb`, then `new Honeyb()` (reads `HONEYB_API_KEY`), one typed method per operation. Source: https://github.com/Honeyb-AI/honeyb-js
 
 Read the OpenAPI document first: every operation carries its price in `x-honeyb-price`.
 
