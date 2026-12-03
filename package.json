@@ -1,0 +1,66 @@
+{
+  "name": "honeyb",
+  "version": "0.1.0",
+  "description": "Official Honeyb API client, CLI and MCP bridge: what ChatGPT, Gemini, Claude and 9 more AI engines say about a brand, plus Google rank checks, keywords, backlinks and SERPs.",
+  "keywords": [
+    "honeyb",
+    "ai-search",
+    "ai-visibility",
+    "generative-engine-optimization",
+    "geo",
+    "llm",
+    "chatgpt",
+    "serp",
+    "rank-tracking",
+    "mcp",
+    "sdk",
+    "cli"
+  ],
+  "homepage": "https://www.honeyb.ai/platform/api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/honeyb/honeyb-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/honeyb/honeyb-js/issues"
+  },
+  "license": "MIT",
+  "author": "Honeyb <hello@honeyb.ai> (https://www.honeyb.ai)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "honeyb": "dist/cli.js",
+    "honeyb-mcp": "dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "openapi.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/openapi.d.ts --default-non-nullable false && node scripts/generate.mjs",
+    "update-spec": "curl -fsS https://app.honeyb.ai/api/platform/v1/openapi.json -o openapi.json && npm run generate",
+    "build": "rm -rf dist && tsc -p tsconfig.json && cp src/openapi.d.ts dist/openapi.d.ts && chmod +x dist/cli.js dist/mcp.js",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run generate && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

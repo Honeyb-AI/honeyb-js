@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "honeyb",
+  "version": "0.1.0",
+  "description": "See what ChatGPT, Gemini, Claude and 9 more AI engines say about a brand, with every cited source, plus Google rank checks, keywords, backlinks and SERPs. A skill for the Honeyb API and its MCP server.",
+  "author": {
+    "name": "Honeyb",
+    "email": "hello@honeyb.ai",
+    "url": "https://www.honeyb.ai"
+  },
+  "homepage": "https://www.honeyb.ai/platform/api",
+  "repository": "https://github.com/honeyb/honeyb-js",
+  "license": "MIT",
+  "keywords": ["ai-search", "ai-visibility", "geo", "seo", "mcp", "honeyb"]
+}
