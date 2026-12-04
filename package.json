@@ -1,6 +1,6 @@
 {
   "name": "honeyb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official Honeyb API client, CLI and MCP bridge: what ChatGPT, Gemini, Claude and 9 more AI engines say about a brand, plus Google rank checks, keywords, backlinks and SERPs.",
   "keywords": [
     "honeyb",
